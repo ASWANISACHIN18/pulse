@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+venv/
+.venv/
+erp.db
+.DS_Store
+*.env

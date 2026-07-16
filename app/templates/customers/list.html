@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Customers - Pulse{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1>Customers</h1>
+  <a href="{{ url_for('customers.new_customer') }}" class="btn">+ New Customer</a>
+</div>
+<table>
+  <tr><th>Name</th><th>Company</th><th>Email</th><th>Status</th><th></th></tr>
+  {% for c in customers %}
+  <tr>
+    <td>{{ c.name }}</td>
+    <td>{{ c.company or '-' }}</td>
+    <td>{{ c.email or '-' }}</td>
+    <td><span class="badge badge-{{ 'green' if c.status == 'Active' else 'muted' }}">{{ c.status }}</span></td>
+    <td class="actions">
+      <a href="{{ url_for('customers.edit_customer', customer_id=c.id) }}" class="btn btn-secondary btn-small">Edit</a>
+      <form method="POST" action="{{ url_for('customers.delete_customer', customer_id=c.id) }}" onsubmit="return confirm('Delete this customer?')">
+        <button type="submit" class="btn btn-secondary btn-small">Delete</button>
+      </form>
+    </td>
+  </tr>
+  {% else %}
+  <tr><td colspan="5" style="color:var(--text-muted)">No customers yet.</td></tr>
+  {% endfor %}
+</table>
+{% endblock %}

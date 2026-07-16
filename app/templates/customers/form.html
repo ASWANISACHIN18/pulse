@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit' if customer else 'New' }} Customer - Pulse{% endblock %}
+{% block content %}
+<h1>{{ 'Edit' if customer else 'New' }} Customer</h1>
+<form method="POST">
+  <label>Name</label>
+  <input type="text" name="name" value="{{ customer.name if customer else '' }}" required>
+  <label>Company</label>
+  <input type="text" name="company" value="{{ customer.company if customer else '' }}">
+  <label>Email</label>
+  <input type="email" name="email" value="{{ customer.email if customer else '' }}">
+  <label>Phone</label>
+  <input type="text" name="phone" value="{{ customer.phone if customer else '' }}">
+  <label>Status</label>
+  <select name="status">
+    {% for s in ['Lead', 'Active', 'Inactive'] %}
+    <option value="{{ s }}" {{ 'selected' if customer and customer.status == s }}>{{ s }}</option>
+    {% endfor %}
+  </select>
+  <label>Notes</label>
+  <textarea name="notes">{{ customer.notes if customer else '' }}</textarea>
+  <button type="submit" class="btn">Save</button>
+</form>
+{% endblock %}

@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Pulse{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    {% if current_user.is_authenticated %}
+    <div class="layout">
+        <aside class="sidebar">
+            <div class="brand"><span class="pulse-dot"></span>Pulse</div>
+            <div class="brand-tagline">Run your business</div>
+            <nav>
+                <a href="{{ url_for('dashboard.index') }}" class="{{ 'active' if request.endpoint == 'dashboard.index' }}">Dashboard</a>
+                <a href="{{ url_for('customers.list_customers') }}" class="{{ 'active' if 'customers' in request.endpoint }}">Customers</a>
+                <a href="{{ url_for('products.list_products') }}" class="{{ 'active' if 'products' in request.endpoint }}">Products</a>
+                <a href="{{ url_for('inventory.list_movements') }}" class="{{ 'active' if 'inventory' in request.endpoint }}">Inventory</a>
+                <a href="{{ url_for('invoices.list_invoices') }}" class="{{ 'active' if 'invoices' in request.endpoint }}">Invoices</a>
+            </nav>
+            <div class="sidebar-footer">
+                <span>{{ current_user.username }}</span>
+                <a href="{{ url_for('auth.logout') }}">Logout</a>
+            </div>
+        </aside>
+        <main class="content">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="flash flash-{{ category }}">{{ message }}</div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+    {% else %}
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="flash flash-{{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+        {% block auth_content %}{% endblock %}
+    {% endif %}
+</body>
+</html>

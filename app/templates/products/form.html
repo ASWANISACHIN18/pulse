@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit' if product else 'New' }} Product - Pulse{% endblock %}
+{% block content %}
+<h1>{{ 'Edit' if product else 'New' }} Product</h1>
+<form method="POST">
+  <label>SKU</label>
+  <input type="text" name="sku" value="{{ product.sku if product else '' }}" required {{ 'readonly' if product }}>
+  <label>Name</label>
+  <input type="text" name="name" value="{{ product.name if product else '' }}" required>
+  <label>Description</label>
+  <textarea name="description">{{ product.description if product else '' }}</textarea>
+  <label>Unit Price</label>
+  <input type="number" step="0.01" name="unit_price" value="{{ product.unit_price if product else 0 }}" required>
+  {% if not product %}
+  <label>Initial Quantity on Hand</label>
+  <input type="number" name="quantity_on_hand" value="0">
+  {% endif %}
+  <label>Reorder Level</label>
+  <input type="number" name="reorder_level" value="{{ product.reorder_level if product else 5 }}">
+  <button type="submit" class="btn">Save</button>
+</form>
+{% endblock %}

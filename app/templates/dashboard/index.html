@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% block title %}Dashboard - Pulse{% endblock %}
+{% block content %}
+<h1>Dashboard</h1>
+<p style="color:var(--text-muted); margin-top:4px;">Your business, live.</p>
+
+<div class="stats-grid">
+  <div class="stat-card">
+    <div class="value">{{ total_customers }}</div>
+    <div class="label">Customers</div>
+  </div>
+  <div class="stat-card">
+    <div class="value">{{ total_products }}</div>
+    <div class="label">Products</div>
+  </div>
+  <div class="stat-card">
+    <div class="value">{{ total_invoices }}</div>
+    <div class="label">Invoices</div>
+  </div>
+  <div class="stat-card">
+    <div class="value">${{ "%.2f"|format(total_revenue) }}</div>
+    <div class="label">Revenue (Paid)</div>
+  </div>
+</div>
+
+<div style="display:grid; grid-template-columns: 2fr 1fr; gap: 16px;">
+  <div class="chart-card">
+    <h2 style="margin-top:0;">Revenue trend</h2>
+    <canvas id="revenueChart" height="140"></canvas>
+  </div>
+  <div class="chart-card">
+    <h2 style="margin-top:0;">Invoice pipeline</h2>
+    <canvas id="statusChart" height="140"></canvas>
+  </div>
+</div>
+
+<h2>Low Stock Products</h2>
+{% if low_stock_products %}
+<table>
+  <tr><th>SKU</th><th>Name</th><th>Qty on Hand</th><th>Reorder Level</th></tr>
+  {% for p in low_stock_products %}
+  <tr><td>{{ p.sku }}</td><td>{{ p.name }}</td><td>{{ p.quantity_on_hand }}</td><td>{{ p.reorder_level }}</td></tr>
+  {% endfor %}
+</table>
+{% else %}
+<p style="color:var(--text-muted)">All products are sufficiently stocked.</p>
+{% endif %}
+
+<h2>Recent Invoices</h2>
+{% if recent_invoices %}
+<table>
+  <tr><th>Invoice #</th><th>Customer</th><th>Status</th><th>Total</th></tr>
+  {% for inv in recent_invoices %}
+  <tr>
+    <td><a href="{{ url_for('invoices.view_invoice', invoice_id=inv.id) }}" style="color:var(--text)">{{ inv.invoice_number }}</a></td>
+    <td>{{ inv.customer.name }}</td>
+    <td><span class="badge badge-{{ 'green' if inv.status == 'Paid' else 'red' if inv.status == 'Overdue' else 'muted' }}">{{ inv.status }}</span></td>
+    <td>${{ "%.2f"|format(inv.total) }}</td>
+  </tr>
+  {% endfor %}
+</table>
+{% else %}
+<p style="color:var(--text-muted)">No invoices yet.</p>
+{% endif %}
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<script>
+const revenueCtx = document.getElementById('revenueChart');
+const gradient = revenueCtx.getContext('2d').createLinearGradient(0, 0, 0, 160);
+gradient.addColorStop(0, 'rgba(124,92,255,0.35)');
+gradient.addColorStop(1, 'rgba(34,224,201,0.02)');
+
+new Chart(revenueCtx, {
+  type: 'line',
+  data: {
+    labels: {{ chart_labels|tojson }},
+    datasets: [{
+      label: 'Revenue',
+      data: {{ chart_revenue|tojson }},
+      borderColor: '#22e0c9',
+      backgroundColor: gradient,
+      fill: true,
+      tension: 0.35,
+      pointBackgroundColor: '#7c5cff',
+      pointBorderColor: '#0a0c16',
+      pointRadius: 4,
+      borderWidth: 2.5,
+    }]
+  },
+  options: {
+    plugins: { legend: { display: false } },
+    scales: {
+      x: { ticks: { color: '#8991b3' }, grid: { color: '#232a42' } },
+      y: { ticks: { color: '#8991b3' }, grid: { color: '#232a42' } }
+    }
+  }
+});
+
+new Chart(document.getElementById('statusChart'), {
+  type: 'doughnut',
+  data: {
+    labels: {{ status_labels|tojson }},
+    datasets: [{
+      data: {{ status_values|tojson }},
+      backgroundColor: ['#8991b3', '#7c5cff', '#22e0c9', '#ff5c72'],
+      borderColor: '#131725',
+      borderWidth: 3,
+    }]
+  },
+  options: {
+    plugins: { legend: { position: 'bottom', labels: { color: '#eef0fb', boxWidth: 12, padding: 14 } } }
+  }
+});
+</script>
+{% endblock %}

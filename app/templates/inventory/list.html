@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Inventory - Pulse{% endblock %}
+{% block content %}
+<h1>Inventory</h1>
+
+<h2>Adjust Stock</h2>
+<form method="POST" action="{{ url_for('inventory.adjust_stock') }}">
+  <label>Product</label>
+  <select name="product_id" required>
+    {% for p in products %}
+    <option value="{{ p.id }}">{{ p.name }} (current: {{ p.quantity_on_hand }})</option>
+    {% endfor %}
+  </select>
+  <label>Change (use negative to remove stock)</label>
+  <input type="number" name="change" required>
+  <label>Reason</label>
+  <input type="text" name="reason" placeholder="e.g. Restock, Damaged goods, Correction">
+  <button type="submit" class="btn">Apply Adjustment</button>
+</form>
+
+<h2>Movement History</h2>
+<table>
+  <tr><th>Date</th><th>Product</th><th>Change</th><th>Reason</th></tr>
+  {% for m in movements %}
+  <tr>
+    <td>{{ m.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+    <td>{{ m.product.name }}</td>
+    <td style="color: {{ 'var(--green)' if m.change > 0 else 'var(--red)' }}">{{ '+' if m.change > 0 }}{{ m.change }}</td>
+    <td>{{ m.reason }}</td>
+  </tr>
+  {% else %}
+  <tr><td colspan="4" style="color:var(--text-muted)">No movements yet.</td></tr>
+  {% endfor %}
+</table>
+{% endblock %}

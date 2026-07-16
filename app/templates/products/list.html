@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Products - Pulse{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1>Products</h1>
+  <a href="{{ url_for('products.new_product') }}" class="btn">+ New Product</a>
+</div>
+<table>
+  <tr><th>SKU</th><th>Name</th><th>Price</th><th>Qty on Hand</th><th>Status</th><th></th></tr>
+  {% for p in products %}
+  <tr>
+    <td>{{ p.sku }}</td>
+    <td>{{ p.name }}</td>
+    <td>${{ "%.2f"|format(p.unit_price) }}</td>
+    <td>{{ p.quantity_on_hand }}</td>
+    <td>{% if p.low_stock %}<span class="badge badge-red">Low Stock</span>{% else %}<span class="badge badge-green">OK</span>{% endif %}</td>
+    <td class="actions">
+      <a href="{{ url_for('products.edit_product', product_id=p.id) }}" class="btn btn-secondary btn-small">Edit</a>
+      <form method="POST" action="{{ url_for('products.delete_product', product_id=p.id) }}" onsubmit="return confirm('Delete this product?')">
+        <button type="submit" class="btn btn-secondary btn-small">Delete</button>
+      </form>
+    </td>
+  </tr>
+  {% else %}
+  <tr><td colspan="6" style="color:var(--text-muted)">No products yet.</td></tr>
+  {% endfor %}
+</table>
+{% endblock %}

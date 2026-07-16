@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Sign in - Pulse{% endblock %}
+{% block auth_content %}
+<div class="auth-wrapper">
+  <div class="auth-box">
+    <h1><span class="pulse-dot"></span>Pulse</h1>
+    <p class="subtitle">Sign in to your workspace</p>
+    <form method="POST" action="{{ url_for('auth.login') }}">
+      <label>Username</label>
+      <input type="text" name="username" required>
+      <label>Password</label>
+      <input type="password" name="password" required>
+      <button type="submit" class="btn">Sign In</button>
+    </form>
+    <div class="switch">Don't have an account? <a href="{{ url_for('auth.register') }}">Register</a></div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}New Invoice - Pulse{% endblock %}
+{% block content %}
+<h1>New Invoice</h1>
+<form method="POST" style="max-width:700px;">
+  <label>Customer</label>
+  <select name="customer_id" required>
+    {% for c in customers %}
+    <option value="{{ c.id }}">{{ c.name }}{% if c.company %} ({{ c.company }}){% endif %}</option>
+    {% endfor %}
+  </select>
+  <label>Due In (days)</label>
+  <input type="number" name="due_days" value="14">
+
+  <label>Line Items</label>
+  <div id="items-container">
+    <div class="item-row">
+      <div>
+        <select name="product_id">
+          {% for p in products %}
+          <option value="{{ p.id }}">{{ p.name }} - ${{ "%.2f"|format(p.unit_price) }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div>
+        <input type="number" name="quantity" value="1" min="1">
+      </div>
+      <div></div>
+    </div>
+  </div>
+  <button type="button" class="btn btn-secondary btn-small" onclick="addRow()">+ Add Line Item</button>
+  <br><br>
+  <button type="submit" class="btn">Create Invoice</button>
+</form>
+
+<script>
+function addRow() {
+  const container = document.getElementById('items-container');
+  const row = container.children[0].cloneNode(true);
+  row.querySelectorAll('input').forEach(i => i.value = i.type === 'number' ? 1 : '');
+  container.appendChild(row);
+}
+</script>
+{% endblock %}
